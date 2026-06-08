@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+package_dir="$repo_root/macos/TrackMyCodesMenuBar"
+app_dir="$repo_root/dist/TrackMyCodes.app"
+contents_dir="$app_dir/Contents"
+macos_dir="$contents_dir/MacOS"
+resources_dir="$contents_dir/Resources"
+version="$(cd "$repo_root" && python3 - <<'PY'
+from trackmycodes import __version__
+print(__version__)
+PY
+)"
+
+cd "$package_dir"
+swift build -c release
+
+# Build the app icon if it's missing (or run scripts/build-app-icon to refresh it).
+icns_src="$repo_root/macos/icon/AppIcon.icns"
+if [[ ! -f "$icns_src" ]]; then
+  "$repo_root/scripts/build-app-icon"
+fi
+
+rm -rf "$app_dir"
+mkdir -p "$macos_dir" "$resources_dir"
+cp "$package_dir/.build/release/TrackMyCodesMenuBar" "$macos_dir/TrackMyCodes"
+cp "$icns_src" "$resources_dir/AppIcon.icns"
+
+cat > "$contents_dir/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key>
+  <string>TrackMyCodes</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.trackmycodes.menubar</string>
+  <key>CFBundleName</key>
+  <string>TrackMyCodes</string>
+  <key>CFBundleDisplayName</key>
+  <string>TrackMyCodes</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+  <key>CFBundleIconName</key>
+  <string>AppIcon</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>$version</string>
+  <key>CFBundleVersion</key>
+  <string>1</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>13.0</string>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
+  </dict>
+  <key>NSHumanReadableCopyright</key>
+  <string>Copyright © 2026 TrackMyCodes</string>
+</dict>
+</plist>
+PLIST
+
+echo "Built $app_dir"

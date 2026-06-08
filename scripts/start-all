@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+db="${TRACKMYCODES_DB:-$PWD/.trackmycodes.sqlite}"
+log_dir="$PWD/.trackmycodes-logs"
+mkdir -p "$log_dir"
+
+if ! curl -fsS http://127.0.0.1:8765/summary/today >/dev/null 2>&1; then
+  nohup python3 -B -m trackmycodes server --db "$db" >"$log_dir/server.log" 2>&1 &
+  echo "$!" >"$log_dir/server.pid"
+fi
+
+if pgrep -f "trackmycodes watch-processes" >/dev/null 2>&1; then
+  echo "Process watcher is already running."
+else
+  nohup python3 -B -m trackmycodes watch-processes --db "$db" >"$log_dir/process-watcher.log" 2>&1 &
+  echo "$!" >"$log_dir/process-watcher.pid"
+fi
+
+if pgrep -f "trackmycodes watch-input" >/dev/null 2>&1; then
+  echo "Input watcher is already running."
+else
+  nohup python3 -B -m trackmycodes watch-input --db "$db" >"$log_dir/input-watcher.log" 2>&1 &
+  echo "$!" >"$log_dir/input-watcher.pid"
+fi
+
+echo "TrackMyCodes is running at http://127.0.0.1:8765"
+if [ -f "$log_dir/process-watcher.pid" ]; then
+  echo "Process watcher PID: $(cat "$log_dir/process-watcher.pid")"
+fi
+if [ -f "$log_dir/input-watcher.pid" ]; then
+  echo "Input watcher PID: $(cat "$log_dir/input-watcher.pid")"
+fi

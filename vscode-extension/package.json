@@ -1,0 +1,51 @@
+{
+  "name": "trackmycodes-vscode",
+  "displayName": "TrackMyCodes",
+  "description": "Local collector for coding-agent activity in VS Code-family editors.",
+  "version": "0.1.0",
+  "publisher": "trackmycodes",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "trackmycodes.markAgentHeartbeat",
+        "title": "TrackMyCodes: Mark Agent Heartbeat"
+      },
+      {
+        "command": "trackmycodes.refreshStatus",
+        "title": "TrackMyCodes: Refresh Server Status"
+      }
+    ],
+    "configuration": {
+      "title": "TrackMyCodes",
+      "properties": {
+        "trackmycodes.apiUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8765/events",
+          "description": "Local TrackMyCodes event endpoint."
+        },
+        "trackmycodes.agentName": {
+          "type": "string",
+          "default": "vscode-agent",
+          "description": "Agent label used for editor-originated activity."
+        },
+        "trackmycodes.heartbeatSeconds": {
+          "type": "number",
+          "default": 30,
+          "minimum": 10,
+          "description": "How often the extension emits an active heartbeat while the editor is open."
+        },
+        "trackmycodes.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show local TrackMyCodes server connection status in the status bar."
+        }
+      }
+    }
+  }
+}

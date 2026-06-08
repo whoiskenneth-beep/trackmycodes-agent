@@ -1,0 +1,22 @@
+[project]
+name = "trackmycodes"
+version = "0.1.6"
+description = "Local-first activity tracker for coding agents."
+requires-python = ">=3.9"
+readme = "README.md"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project.scripts]
+agentwatch = "trackmycodes.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["trackmycodes*"]
+
+[tool.setuptools.package-data]
+trackmycodes = ["web/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

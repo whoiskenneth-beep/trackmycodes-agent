@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+python3 -B -m trackmycodes track \
+  --agent calibration-agent \
+  --heartbeat-seconds 1 \
+  --db "${TRACKMYCODES_DB:-$PWD/.trackmycodes.sqlite}" \
+  -- python3 -c "import time; print('planning'); time.sleep(1); print('generating code'); time.sleep(1); print('done')"
