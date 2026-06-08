@@ -133,19 +133,19 @@ agentwatch track -- claude
 agentwatch track --agent custom-agent -- your-command
 ```
 
-## Tests
+## What Is Omitted
 
-Run Python tests with:
+This public repository is intentionally scoped to the local code users may want
+to audit. It does not include the hosted billing backend, private deployment
+configuration, release signing/notarization scripts, or the private test suite.
+
+For a lightweight syntax check:
 
 ```sh
-python3 -m unittest discover tests
+make check
 ```
-
-Some tests require macOS-specific commands and may be skipped or mocked on other
-platforms.
 
 ## License
 
 The local agent code in this repository is licensed under Apache-2.0. See
 [LICENSE](LICENSE).
-
